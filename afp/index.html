@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <title>GTM24 — Acceso privado</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sWYIT9CcUnpnvp68fbB9MlUihTYogexEy4GXbjFODhs='; style-src 'sha256-QHQfhcIoa9MsQ3YdppgR8SXBFezl0wv86LDjbOsiNs0='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Otjc1ktwUviTpRI8RUkj6m14CrxvE3Qj9A/CVIBrirw='; style-src 'sha256-p4AsHdboV+yn2kcim/sTQh1RvjWMp0XTE55g8LNRBj8='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
 <style>:root{color-scheme:light;--text:#142437;--secondary:#536274;--line:#dce1e7;--green:#107043;--amber:#885009;--red:#af252b;--gray:#566576;--blue:#174e83;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit}button,summary{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #1855c6;outline-offset:3px}input{min-width:0}a{color:var(--blue)}[hidden]{display:none!important}
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.login-inner{width:min(100%,328px);padding-bottom:8vh}.login-logo{display:block;width:208px;max-width:80%;height:auto;margin:0 auto 30px}.login h1{font-size:20px;font-weight:600;margin:0 0 25px;text-align:center}.login label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.login input{width:100%;height:46px;border:1px solid #939ba4;border-radius:3px;padding:0 12px;color:#20252b;background:white;font-size:16px}.login button{background:#122749;color:white;border:1px solid #122749;border-radius:3px;height:46px;width:100%;margin-top:12px;font-weight:600}.login-msg{color:var(--red);font-size:14px;min-height:21px;margin:12px 0 0}
@@ -74,6 +74,18 @@ details{border-bottom:1px solid var(--line)}summary{font-size:14px;font-weight:6
 .journal-nav{margin-top:7px}
 @media(max-width:500px){.trial{padding-block:13px}.trial-actions{column-gap:14px}.locked{gap:7px}.locked .detail{font-size:12px}.journal-entry dl{display:block}.journal-entry dt{font-size:13px}.journal-entry dd:not(:last-child){margin-bottom:8px}}
 @media(max-width:385px){.trial-actions{column-gap:10px}.trial .action{padding:0 10px}.trial .link-button{font-size:13px}.simulation h1{font-size:21px}}
+
+.locked:has(#handover){padding-bottom:0;row-gap:5px}
+#handover{flex:1 0 100%;min-width:0;border-bottom:0;overflow-wrap:anywhere}
+#handover summary{color:var(--blue);padding-block:11px 14px;min-height:44px}
+#handover[open]{padding-bottom:14px}
+#handoverChecks{border-block:1px solid var(--line);margin-bottom:10px;font-size:14px}
+#handoverChecks section{padding-block:11px}#handoverChecks section+section{border-top:1px solid var(--line)}
+#handoverChecks h3{margin:0 0 4px;font-weight:600;font-size:14px}
+#handoverChecks p,#handoverChecks dl{font-size:13px;margin:0;line-height:1.5;color:var(--secondary)}
+#handoverChecks p+p{margin-top:5px}#handoverChecks .warn{color:var(--amber)}
+#handoverChecks dl{display:grid;grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr);gap:6px 12px;margin-top:8px}
+#handoverChecks dt{font-weight:550;color:var(--text)}#handoverChecks dd{margin:0}
 </style>
 </head>
 <body>
@@ -120,6 +132,11 @@ details{border-bottom:1px solid var(--line)}summary{font-size:14px;font-weight:6
    <strong id="roleValidated">Validación de mando sin confirmar</strong>
    <p id="liveReason" class="detail">El ensayo solo prepara propuestas. El mando requiere validar acciones y obtener autorización humana.</p>
   </div>
+  <details id="handover">
+   <summary>Qué falta para el mando</summary>
+   <div id="handoverChecks"></div>
+   <p class="detail">El ensayo, incluso activo, no envía mensajes ni abre tickets. La autorización individual y la parada de emergencia siguen sin validar.</p>
+  </details>
  </div>
  <div class="heading"><h2>Servicios</h2><span id="mode"></span></div>
  <table class="status-table" aria-label="Estado de servicios"><tbody id="services"></tbody></table>
@@ -217,6 +234,7 @@ function serviceLinks(links){
 let session=null, pending=null, running=false, lastOK=0, lastShown=null, revision=0;
 function clearView(){
  lastOK=0;lastShown=null;rows([]);el('extras').replaceChildren();el('fleet').hidden=true;
+ el('handoverChecks').replaceChildren();el('links').replaceChildren();delete el('links').dataset.loaded;
  for(const id of ['metricTransit','metricNext','metricGPS'])put(id,'—');
  for(const id of ['fleetStatus','gpsAtRead','mode','ageInfo','feedback'])put(id,'');
  displayPosts(null);clearTrial();put('lastUpdate','Comprobando datos…');put('metricLabel','Viajes vinculados');setSummary('gray','Comprobando servicios','')
@@ -233,6 +251,76 @@ function displayPosts(p){
  put('roleValidated',cleared==='—'?'Validación de mando sin confirmar':cleared+' puestos validados para mando real');
  const reason=c?.listos===8&&c?.total===8?'El ensayo solo prepara propuestas. El mando requiere autorización humana.':'El ensayo solo prepara propuestas. El mando requiere validar acciones y obtener autorización humana.';
  put('liveReason',reason)
+}
+const positionNames={tours:'Tráfico',eta:'Tiempos de llegada',conductores:'Conductores',tickets:'Tickets',flota:'Flota',finanzas:'Finanzas',rendimiento:'Rendimiento',supervision:'Supervisión'};
+function checkState(data,key){
+ const checks=Array.isArray(data?.readiness?.checks)?data.readiness.checks.filter(x=>x?.key===key):[];
+ return checks.length===1?checks[0].status:null
+}
+function roleProof(data,role){
+ const positions=data?.panel?.capacidad?.puestos;
+ const found=Array.isArray(positions)?positions.filter(p=>p?.puesto===role):[];
+ return found.length===1?found[0]:null
+}
+function roleChecked(proof){
+ return proof?.listo===true&&proof.sin_desglose!==true&&proof.pendientes===0&&Array.isArray(proof.faltan)&&!proof.faltan.length
+}
+function actionChecked(data,key){
+ const proof=roleProof(data,key==='outbound'?'conductores':'tickets');
+ return checkState(data,key)==='ok'&&roleChecked(proof)&&proof.directo===true
+}
+function renderHandover(data){
+ const wrapper=el('handoverChecks');wrapper.replaceChildren();
+ if(!session||document.hidden||!fresh(data?.panel?.consultado,1))return;
+ const section=title=>{const box=make('section');box.append(make('h3',title));wrapper.append(box);return box};
+ const text=(box,label,tone='')=>box.append(make('p',label,tone));
+ const current=[],pending=[];
+ for(const [key,name] of Object.entries(serviceNames)){
+  const label=key==='chatgpt'?'ChatGPT (estado público)':name;
+  (checkState(data,key)==='ok'?current:pending).push(label)
+ }
+ const wa=actionChecked(data,'outbound'),tickets=actionChecked(data,'tickets');
+ const actions=[!wa?'envío de WhatsApp':'',!tickets?'alta de tickets':''].filter(Boolean);
+ const cap=data.panel.capacidad;
+ const cleared=[],waiting=[];
+ for(const [key,name] of Object.entries(positionNames)){
+  const proof=roleProof(data,key);
+  if(roleChecked(proof)){cleared.push(name);continue}
+  const keys=Array.isArray(proof?.faltan)?proof.faltan:[];
+  const known=keys.filter(k=>typeof k==='string'&&Object.hasOwn(missingLabels,k)).map(k=>missingLabels[k]);
+  const partial=proof?.sin_desglose===true||known.length<keys.length||n(proof?.pendientes)&&proof.pendientes>known.length;
+  const note=known.length?known.join(', ')+(partial?' y otras comprobaciones':''):proof?.listo===false?'Validación pendiente sin desglose':'Sin datos suficientes';
+  waiting.push([name,note])
+ }
+ const complete=checkState(data,'capacidad')==='ok'&&cap?.total===8&&cap?.listos===8&&!waiting.length;
+ const next=section('Siguiente paso');
+ const t=trialRecord;
+ let step;
+ if(!t)step='Actualizar el panel para comprobar el estado del ensayo.';
+ else if(t.estado==='sin_pulso'||t.estado==='error')step='Revisar el último registro del diario y recuperar la actividad del ensayo.';
+ else if(pending.length)step='Comprobar la lectura de '+pending[0]+' en Servicios.';
+ else if(!t.inicio)step='Empezar un ensayo y revisar sus primeras propuestas en el diario.';
+ else if(!t.ultimo)step=t.activo?'Esperar la primera revisión y contrastarla en el diario.':'Empezar un ensayo para registrar una primera revisión.';
+ else if(actions.length)step='Verificar en pruebas el '+actions[0]+' y su acuse, sin duplicados.';
+ else if(!complete)step=waiting.length?'Revisar los requisitos de '+waiting[0][0]+'.':'Confirmar la validación conjunta de los puestos.';
+ else step='Revisar los resultados del ensayo y verificar la parada de emergencia antes de solicitar el mando.';
+ text(next,step);
+ const sources=section('Lecturas · '+fmt(data.panel.consultado));
+ if(pending.length)text(sources,'Por comprobar · '+pending.join(', '),'warn');
+ if(current.length)text(sources,'Vigentes · '+current.join(', '));
+ const execution=section('Ejecución');
+ text(execution,'Envío de WhatsApp · '+(wa?'Comprobado':'Sin validar'));
+ text(execution,'Alta de tickets · '+(tickets?'Comprobada':'Sin validar'));
+ const trial=t?trialStates[t.estado]+(t.ultimo?' · Revisión '+when(t.ultimo,trialTime):''):'Sin confirmar';
+ text(execution,'Ensayo · '+trial);
+ const group=section('Puestos · '+ratio(cap?.listos,cap?.total)+' validados para mando');
+ if(cleared.length)text(group,'Verificados · '+cleared.join(', '));
+ if(!complete&&!waiting.length)text(group,'Validación conjunta sin confirmar.','warn');
+ if(waiting.length){
+  const list=make('dl');
+  for(const [name,note] of waiting)list.append(make('dt',name),make('dd',note));
+  group.append(list)
+ }
 }
 function draw(data,at=Date.now()){
  const p=data?.panel;
@@ -253,7 +341,7 @@ function draw(data,at=Date.now()){
  const mode=fresh(p.mando?.tick,3,now)&&typeof p.mando?.habilitado==='boolean';
  const wa=fresh(a?.lectura,10,now)&&a?.total>0;
  const pulses=fresh(g?.ultima,10,now)&&g?.total===8&&g.recientes===g.total;
- const feed=live?Array.isArray(data.readiness?.checks)&&data.readiness.checks.some(x=>x?.key==='hermes'&&x.status==='ok'):fresh(p.hermes_wf,12,now);
+ const feed=live?checkState(data,'hermes')==='ok':fresh(p.hermes_wf,12,now);
  const chatLive=chat?.direct===true&&fresh(chat.observed,2,now);
  const chatOK=chatLive&&chat.state==='ok';
  const events=(Array.isArray(rail?.notices)?rail.notices:[]).filter(s=>Object.hasOwn(groupNames,s.service)&&typeof s.kind==='string');
@@ -302,7 +390,7 @@ function draw(data,at=Date.now()){
  if(urgent)note=urgent[0]+' · '+urgent[3];
  const all=items.every(i=>i[2]==='good'||i[0]==='Railway'&&railOK)&&mode&&cross;
  if(feed&&!urgent&&note.startsWith('Falta confirmar')){const pending=items.filter(i=>i[2]!=='good'&&!(i[0]==='Railway'&&railOK));note=pending.length?pending.map(i=>i[0]+' · '+i[1]).join(' / '):!mode?'Falta confirmar el estado del mando.':'Lecturas disponibles.'}
- updateTrial(data.ensayo,p.consultado);
+ updateTrial(data.ensayo,p.consultado,true);
  const trialCheck=data.version>=8&&(!trialRecord||trialRecord.activo&&['error','sin_pulso','pendiente'].includes(trialRecord.estado));
  if(all&&!trialCheck)setSummary('good','Lecturas al día',p.mando.habilitado?'':'La guardia opera en modo observación.');
  else if(!urgent&&trialCheck&&(all||trialRecord?.estado==='error'||trialRecord?.estado==='sin_pulso')){
@@ -325,10 +413,8 @@ function draw(data,at=Date.now()){
   extra('Puestos con pulso · 10 min',ratio(g?.recientes,g?.total));
   extra('Controles internos superados',ratio(p.capacidad?.internos,p.capacidad?.total));
   extra('Puestos validados para mando real',ratio(p.capacidad?.listos,p.capacidad?.total));
-  const controls=Array.isArray(data.readiness?.checks)?data.readiness.checks:[];
   for(const [key,name] of [['outbound','Envío de WhatsApp'],['tickets','Alta de tickets']]){
-   const match=controls.filter(x=>x?.key===key);
-   extra(name,match.length===1&&match[0].status==='ok'?'Validado':'Sin validar')
+   extra(name,actionChecked(data,key)?'Validado':'Sin validar')
   }
   extra('Decisiones de WhatsApp · 24 h',val(p.ensayos?.total));
   extra('Revisiones de tickets · 24 h',val(p.ensayos?.examinados));
@@ -347,7 +433,7 @@ function draw(data,at=Date.now()){
  if(received&&!events.length)extra('Avisos de despliegue','Sin avisos registrados');
  put('ageInfo','El lector de Connect intenta renovar la flota cada minuto. El estado de Webfleet y los tours se consultan aproximadamente cada 10 min. GPS reciente significa hasta 3 min. Una consulta no renueva la posición. El cruce de viajes se calcula aquí y no confirma que Hermes lo haya procesado. Railway registra cambios de despliegue. La ausencia de avisos no acredita disponibilidad. ChatGPT muestra el estado general del servicio.');
  serviceLinks(rail?.links);
- lastOK=at;lastShown=data;if(selected&&!individual.has(selected))renderSystem(selected,data);return true;
+ lastOK=at;lastShown=data;renderHandover(data);if(selected&&!individual.has(selected))renderSystem(selected,data);return true;
 }
 async function request(action,body,token,ctl=new AbortController()){
  const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
@@ -361,9 +447,21 @@ async function request(action,body,token,ctl=new AbortController()){
 function invalidate(){
  revision++;if(pending)pending.abort();pending=null;el('refresh').disabled=false;el('resetView').disabled=false;put('refresh','Actualizar');
 }
+function clearPanelHistory(){
+ try{
+  const history=window.history,s=history?.state;
+  if(!s||!history.replaceState||(!Object.hasOwn(s,'afpDetail')&&!Object.hasOwn(s,'afpShadow')))return;
+  const rest={...s};delete rest.afpDetail;delete rest.afpShadow;
+  history.replaceState(Object.keys(rest).length?rest:null,'')
+ }catch{}
+}
+function clearPrivatePanels(){
+ for(const id of ['handover','more','recovery'])el(id).open=false;
+ el('links').replaceChildren();delete el('links').dataset.loaded
+}
 function signedOut(message=''){
- invalidate();session=null;hideShadow(false);closeDetail(false);running=false;el('dashboard').hidden=true;el('login').hidden=false;el('password').value='';put('loginMsg',message);document.title='GTM24 — Acceso privado';
- clearView();el('links').replaceChildren();el('more').open=false;el('recovery').open=false
+ clearPanelHistory();invalidate();session=null;hideShadow(false);closeDetail(false);running=false;el('dashboard').hidden=true;el('login').hidden=false;el('password').value='';put('loginMsg',message);document.title='GTM24 — Acceso privado';
+ clearView();clearPrivatePanels()
 }
 async function refresh(force=false){
  if(!session||document.hidden||trialChange||pending&&!force)return;
@@ -387,7 +485,7 @@ el('loginForm').addEventListener('submit',async e=>{
   if(!r.ok||typeof r.data?.session!=='string'||!/^[a-f0-9]{64}$/.test(r.data.session)){
     put('loginMsg',r.status===429?'Demasiados intentos. Espera 10 minutos.':r.status===401?'Clave incorrecta.':'Acceso no disponible. Inténtalo más tarde.');return
   }
-  session=r.data.session;el('login').hidden=true;el('dashboard').hidden=false;document.title='GTM24 — Operativa AFP';clearView();serviceLinks({});await refresh()
+  clearPanelHistory();session=r.data.session;el('login').hidden=true;el('dashboard').hidden=false;document.title='GTM24 — Operativa AFP';clearView();serviceLinks({});await refresh()
  }catch{put('loginMsg','No se pudo conectar con el servidor.')}
  finally{el('password').value='';running=false;el('submit').disabled=false;put('submit','Entrar')}
 });
@@ -399,8 +497,11 @@ function resume(){
  if(lastShown&&!fresh(lastShown.panel.consultado,1))clearView();
  refresh();refreshDetail();loadShadow()
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){invalidate();wipeDetail();wipeShadow();clearView()}else resume()});
-window.addEventListener('pagehide',()=>{invalidate();wipeDetail();wipeShadow();clearView()});
+function hidePrivateViews(){
+ invalidate();wipeDetail();wipeShadow();clearView();clearPrivatePanels()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidePrivateViews();else resume()});
+window.addEventListener('pagehide',hidePrivateViews);
 window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 window.addEventListener('online',resume);
 window.addEventListener('offline',()=>{if(session){invalidate();failed()}});
@@ -632,6 +733,13 @@ function renderPrivate(id,d){
    line(b,'Último pulso · '+when(v.ultima,clock));
    const status=p?.capacidad?.puestos?.find(x=>x?.puesto?.toLowerCase()===v.puesto?.toLowerCase());
    if(status){
+    const work=status.trabajo;
+    if(work?.total===0)line(b,'Sin tareas registradas en 24 h.');
+    else if(n(work?.total)&&n(work.revisadas)&&work.revisadas<=work.total){
+     const pending=work.pendientes;
+     const missing=n(pending)&&pending>0&&pending<=work.revisadas?' · '+pending+(pending===1?' dictamen pendiente de datos':' dictámenes pendientes de datos'):'';
+     line(b,'24 h · '+ratio(work.revisadas,work.total)+' tareas revisadas'+missing)
+    }
     line(b,status.interno===true?'Controles internos superados':'Controles internos pendientes','d-sub');
     const waiting=(Array.isArray(status.faltan)?status.faltan:[]).map(k=>missingLabels[k]).filter(Boolean);
     const message=status.listo===true?'Validado para mando real':waiting.length?'Mando pendiente · '+waiting.join(', ')+(status.sin_desglose?' y otras comprobaciones':''):'Mando pendiente de validación';
@@ -694,7 +802,7 @@ function clearTrial(){
  trialChange?.abort();trialChange=null;trialRecord=null;trialTime=0;trialFeedback();
  updateTrial(null,null)
 }
-function updateTrial(t,stamp){
+function updateTrial(t,stamp,drawing=false){
  const at=Date.parse(stamp);
  if(trialRecord&&Number.isFinite(at)&&at<trialTime&&(!validTrial(t)||t.version<=trialRecord.version))return false;
  if(trialRecord&&validTrial(t)&&t.version<trialRecord.version)return false;
@@ -713,6 +821,7 @@ function updateTrial(t,stamp){
  const scope=!trialRecord?'Sin envíos ni cambios de mando.':t.activo?'Revisión cada minuto, incluso con el panel cerrado. Sin envíos.':t.inicio?'Empezar crea otro ensayo y conserva el historial.':'Revisión cada minuto al iniciar, incluso con el panel cerrado. Sin envíos.';
  put('trialScope',scope);
  trialControls();
+ if(lastShown&&!drawing)renderHandover(lastShown);
  return !!trialRecord
 }
 async function toggleTrial(){

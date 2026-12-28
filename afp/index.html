@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <title>GTM24 — Acceso privado</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eNONZEDjf3lVAC+X9ACFEfZEIbzBYP6/WP9y07NFJ68='; style-src 'sha256-OXqWWpDkTuE851d6AUE23nd5YwxJiaZKBUEvVrWLEpU='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JL2fra4EAFGvHnbd6RiyUBdAet3+FSYiSD/4Aft5McY='; style-src 'sha256-fCeb4tIxGIJ6iGoc3t0f8ZR2k6VQ+rUQPD2Z3I2HLPw='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
 <style>:root{color-scheme:light;--text:#142437;--secondary:#536274;--line:#dce1e7;--green:#107043;--amber:#885009;--red:#af252b;--gray:#566576;--blue:#174e83;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit}button,summary{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #1855c6;outline-offset:3px}input{min-width:0}a{color:var(--blue)}[hidden]{display:none!important}
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.login-inner{width:min(100%,328px);padding-bottom:8vh}.login-logo{display:block;width:208px;max-width:80%;height:auto;margin:0 auto 30px}.login h1{font-size:20px;font-weight:600;margin:0 0 25px;text-align:center}.login label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.login input{width:100%;height:46px;border:1px solid #939ba4;border-radius:3px;padding:0 12px;color:#20252b;background:white;font-size:16px}.login button{background:#122749;color:white;border:1px solid #122749;border-radius:3px;height:46px;width:100%;margin-top:12px;font-weight:600}.login-msg{color:var(--red);font-size:14px;min-height:21px;margin:12px 0 0}
@@ -38,6 +38,14 @@ details{border-bottom:1px solid var(--line)}summary{font-size:14px;font-weight:6
 .leg.chosen{border-color:var(--blue);background:#f3f7fb}
 @media(max-width:500px){.main.drill{padding-top:3px}.serviceLink{padding-block:11px;gap:8px}.unit{padding-block:15px}.d-status{max-width:46%}.state{gap:5px}}
 @media(max-width:355px){.serviceLink{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 7px}.d-title{font-size:15px}.drill h1{font-size:21px}}
+.trial{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:16px 0 2px;padding:13px 0;border-block:1px solid var(--line)}
+.trial .action{background:#153455;border-color:#153455;color:#fff;flex:none}.trial strong{font-size:14px}.trial .fine{margin:2px 0;font-size:12px}
+#stopShadow{margin-bottom:10px;font-size:15px;font-weight:550}
+#shadowTitle:focus{outline:none}.safety{border-top:2px solid #17344f;color:#17344f;margin-top:16px;padding-top:12px;font-size:14px;font-weight:600}
+#shadowStatus{margin-top:5px}.trialStats{margin:8px 0}.trialStats .kv{padding-block:8px}.trialStats .kv:last-child{border-bottom:0}
+.report{border-top:1px solid var(--line);border-bottom:0}.report summary{font-size:15px;color:#153a61;min-height:44px}.report .fine{margin:0 0 11px}.report .unit{padding-block:13px}.report .unit:last-child{border-bottom:0}.report .d-title{font-size:15px}.report .d-main{margin-bottom:8px}
+.report .d-main:last-child{padding-bottom:10px}.report .d-id{margin-top:7px}.report .d-status{font-size:12px}.report .d-sub{margin:0 0 10px}.report:last-of-type{border-bottom:1px solid var(--line)}
+@media(max-width:385px){.trial{gap:7px}.trial .action{padding:0 8px;font-size:13px}.trial .fine{font-size:12px}.simulation h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -67,6 +75,7 @@ details{border-bottom:1px solid var(--line)}summary{font-size:14px;font-weight:6
   <div><div class="number" id="metricGPS">—</div><div class="num-label" id="metricLabel">Viajes vinculados</div></div>
  </div>
  <div class="fleet" id="fleet" hidden><div id="fleetStatus"></div><div class="detail" id="gpsAtRead"></div></div>
+ <div class="trial"><div><strong>Ensayo de la guardia</strong><p id="trialCount" class="fine"></p><p class="fine">Sin envíos ni cambios de mando</p></div><button id="startShadow" type="button" class="action">Iniciar ensayo</button></div>
  <div class="heading"><h2>Servicios</h2><span id="mode"></span></div>
  <table class="status-table" aria-label="Estado de servicios"><tbody id="services"></tbody></table>
  <details id="more"><summary>Lecturas y diagnóstico</summary>
@@ -91,7 +100,18 @@ details{border-bottom:1px solid var(--line)}summary{font-size:14px;font-weight:6
  <p class="fine" id="detailNotice" role="status"></p>
  <div id="detailBody"></div>
  <p class="footer">Hora de Madrid · Consulta automática cada 15 s.</p>
-</main></div>
+</main><main id="shadowPane" class="main drill simulation" hidden>
+ <button type="button" class="link-button" id="stopShadow">‹ Terminar ensayo y volver</button>
+ <div class="title-line">
+  <div><h1 id="shadowTitle" tabindex="-1">Ensayo de la guardia</h1><p class="update" id="shadowTime"></p></div>
+  <button type="button" class="action" id="shadowRefresh">Actualizar</button>
+ </div>
+ <p class="safety">Solo lectura · Sin envíos ni cambios de mando</p>
+ <p id="shadowStatus" class="fine" role="status"></p>
+ <div id="shadowBody"></div>
+ <p class="footer">Últimas 24 h · Hora de Madrid · Consulta automática cada 15 s.</p>
+</main>
+</div>
 <script>'use strict';
 try{window.opener=null}catch{}
 const API='https://utrdrzbdpvfoyofnnuvp.supabase.co/functions/v1/gtm24-afp-panel-v1';
@@ -139,10 +159,10 @@ function clearView(){
  lastOK=0;lastShown=null;rows([]);el('extras').replaceChildren();el('fleet').hidden=true;
  for(const id of ['metricTransit','metricNext','metricGPS'])put(id,'—');
  for(const id of ['fleetStatus','gpsAtRead','mode','ageInfo','feedback'])put(id,'');
- put('lastUpdate','Comprobando datos…');put('metricLabel','Viajes vinculados');setSummary('gray','Comprobando servicios','')
+ put('trialCount','Sin evaluación reciente');put('lastUpdate','Comprobando datos…');put('metricLabel','Viajes vinculados');setSummary('gray','Comprobando servicios','')
 }
 function failed(reason='Sin conexión con el panel'){
- if(selected)errorDetail();
+ if(selected)errorDetail();if(shadowOpen)shadowFailure();
  clearView();put('lastUpdate','Sin lectura vigente');setSummary('bad',reason,'Volveremos a intentarlo automáticamente.');
  put('feedback','Puedes reintentar ahora.');put('ageInfo','No se muestran cifras anteriores mientras falte una lectura válida.')
 }
@@ -157,15 +177,17 @@ function draw(data,at=Date.now()){
  const cross=known&&relay&&w.bloques===r.en_transito&&n(w.vinculados)&&w.vinculados<=r.en_transito&&Math.abs(Date.parse(w.consulta)-Date.parse(r.observada))<=180000;
  const full=known&&w.leidos===w.total&&w.en_marcha+w.estacionados===w.leidos;
  const gps=full&&w.marcha_gps===w.en_marcha;
- const c=p.lector09,hasConnect=data.version>=4||!!c;
- const positions=!hasConnect||!!(full&&fresh(c?.lectura,3,now)&&n(c?.puntos_recientes)&&c.puntos_recientes===w.total);
- const speeds=!hasConnect||!!(full&&fresh(c?.lectura,3,now)&&n(c?.velocidades)&&c.velocidades===w.total);
+ const live=data.version>=6,contact=live&&p.connect?.ok===true&&fresh(p.connect.lectura,2.1,now);
+ const c=live?(contact?p.connect:null):p.lector09,hasConnect=data.version>=4||!!c;
+ const positions=!hasConnect||!!(full&&(!live||c?.completa===true)&&fresh(c?.lectura,3,now)&&n(c?.puntos_recientes)&&c.puntos_recientes===w.total);
+ const speeds=!hasConnect||!!(full&&(!live||c?.completa===true)&&fresh(c?.lectura,3,now)&&n(c?.velocidades)&&c.velocidades===w.total);
  const motor=fresh(p.motor?.ultimo,3,now);
  const mode=fresh(p.mando?.tick,3,now)&&typeof p.mando?.habilitado==='boolean';
  const wa=fresh(a?.lectura,10,now)&&a?.total>0;
- const river=v?.vigente===true&&fresh(v.ultima_ok,15,now);
+ const riverNow=p.riverDirect,hasRiver=riverNow?.ok===true&&fresh(riverNow.lectura,12,now);
+ const river=live?(hasRiver&&riverNow.completa===true):v?.vigente===true&&fresh(v.ultima_ok,15,now);
  const pulses=fresh(g?.ultima,10,now)&&g?.total>0&&g.recientes===g.total;
- const feed=fresh(p.hermes_wf,12,now);
+ const feed=live?data.readiness?.checks?.some(x=>x.key==='hermes'&&x.status==='ok'):fresh(p.hermes_wf,12,now);
  const chatLive=chat?.direct===true&&fresh(chat.observed,2,now);
  const chatOK=chatLive&&chat.state==='ok';
  const events=(Array.isArray(rail?.notices)?rail.notices:[]).filter(s=>Object.hasOwn(groupNames,s.service)&&typeof s.kind==='string');
@@ -173,7 +195,7 @@ function draw(data,at=Date.now()){
  const received=rail?.notices!=null;
  const changing=events.find(s=>/^Deployment\.(deploying|building)$/.test(s.kind)&&fresh(s.at,15,now));
  const lastEvent=events[0];
- const railOK=received&&!changing&&!alerts.length;
+ const railOK=received&&!changing&&!alerts.length&&(!live||['relay','webfleet','river'].every(k=>rail?.probes?.[k]===true));
  put('metricTransit',relay?val(r.en_transito):'—');put('metricNext',relay?val(r.proximos):'—');
  put('metricLabel',known||!wf?'Viajes vinculados':'GPS ≤ 3 min');
  put('metricGPS',known?(cross?(r.en_transito?ratio(w.vinculados,r.en_transito):'—'):'—'):(wf?ratio(w.gps_recientes,w.total):'—'));
@@ -182,30 +204,33 @@ function draw(data,at=Date.now()){
  el('fleet').hidden=!known;
  if(known){
   put('fleetStatus',w.en_marcha+' en marcha · '+w.estacionados+' estacionados'+(w.en_marcha+w.estacionados<w.leidos?' · '+(w.leidos-w.en_marcha-w.estacionados)+' sin clasificar':''));
-  put('gpsAtRead',w.en_marcha?'Hora GPS reciente al leer · '+ratio(w.marcha_gps,w.en_marcha)+' en marcha · '+fmt(w.consulta):'Sin camiones en marcha · '+fmt(w.consulta));
+  put('gpsAtRead',contact?('Connect · '+ratio(c.puntos_recientes,w.total)+' posiciones recientes · '+fmt(c.lectura)):w.en_marcha?'Hora GPS reciente al leer · '+ratio(w.marcha_gps,w.en_marcha)+' en marcha · '+fmt(w.consulta):'Sin camiones en marcha · '+fmt(w.consulta));
  }else{put('fleetStatus','');put('gpsAtRead','')}
  const items=[];
  const add=(name,state,level,detail)=>items.push([name,state,level,detail]);
  const read=t=>t?'Lectura · '+when(t,now):'Sin lectura registrada';
  const complete=relay&&r.con_fallo===0;
  add('Amazon Relay',complete?'Al día':relay?'Parcial':!r?'Sin lectura':r.ciclo_terminado?'Con retraso':'Incompleto',complete?'good':'warn',relay?(r.con_fallo?val(r.con_fallo)+' con fallo · ':'')+fmt(r.observada):read(r?.observada));
- add('Webfleet',!wf?(w?.consulta?'Con retraso':'Sin lectura'):!full?'Parcial':!positions?(c?.puntos_recientes?'GPS parcial':c?.ultima_marca?'GPS antiguo':'Sin posición'):!speeds?'Sin velocidad completa':!gps?'GPS parcial':'Al día',gps&&positions&&speeds?'good':'warn',known?ratio(w.leidos,w.total)+' consultados · '+fmt(w.consulta):read(w?.consulta));
+ add('Webfleet',!wf?(w?.consulta?'Con retraso':'Sin lectura'):!full?'Parcial':!positions?(c?.puntos_recientes?'GPS parcial':c?.ultima_marca?'GPS antiguo':'Sin posición'):!speeds?'Sin velocidad completa':!gps?'GPS parcial':'Al día',gps&&positions&&speeds?'good':'warn',contact?(ratio(c.puntos_recientes,w.total)+' con posición · '+ratio(c.velocidades,w.total)+' con velocidad'):live?'Connect sin lectura · Estado '+when(w?.consulta,now):known?ratio(w.leidos,w.total)+' consultados · '+fmt(w.consulta):read(w?.consulta));
  if(known&&relay&&r.en_transito>0&&(!cross||w.vinculados!==r.en_transito))add('Cruce de viajes',cross?'Parcial':'Sin confirmar','warn',cross?'Faltan '+(r.en_transito-w.vinculados)+' por vincular':'Esperando lecturas compatibles');
  const h=events.find(s=>s.service==='hermes-agent');
  const hermesAlert=alerts.some(s=>s.service==='hermes-agent');
  add('Hermes',hermesAlert?'Revisar':feed?'Canal al día':'Sin confirmar',hermesAlert?'bad':feed?'good':'warn',feed?'Canal de tours · '+fmt(p.hermes_wf):p.hermes_wf?'Último dato en tours · '+fmt(p.hermes_wf,true):'Sin registro del canal Webfleet');
  add('Guardia AFP',motor&&pulses?'Activa':!motor?'Sin pulso':'Parcial',motor&&pulses?'good':'warn',g?ratio(g.recientes,g.total)+' puestos con actividad'+(n(p.actividad?.revisadas)?' · '+p.actividad.revisadas+' revisiones en 30 min':''):'Sin lectura de puestos');
  add('WhatsApp',!wa?'Sin vigencia':a.recientes===a.total?'Al día':'Parcial',wa&&a.recientes===a.total?'good':'warn',wa?ratio(a.recientes,a.total)+' grupos con lectura reciente':read(a?.lectura));
- add('River',river?'Al día':'Sin confirmar',river?'good':'gray',read(v?.ultima_ok));
+ add('River',river?'Al día':hasRiver?'Lectura parcial':'Sin confirmar',river?'good':live?'warn':'gray',hasRiver?val(riverNow.visibles)+' visibles · '+val(riverNow.pendientes)+' pendientes · '+fmt(riverNow.lectura):live?feedIssue(riverNow):read(v?.ultima_ok));
  const railEvent=alerts[0]||changing||lastEvent;
  const railText=railEvent?groupNames[railEvent.service]+' · '+(eventNames[railEvent.kind.split('.')[1]]||'Aviso')+' · '+fmt(railEvent.at,true):received?'Avisos de despliegue':'Falta la lectura de avisos';
- add('Railway',alerts.length?'Revisar':changing?'En curso':!received?'Sin confirmar':lastEvent?'Último aviso':'Sin avisos',alerts.length?'bad':changing?'warn':'gray',railText);
+ const hits=['relay','webfleet','river'].filter(k=>rail?.probes?.[k]===true).length;
+ if(live)add('Railway',alerts.length?'Revisar':changing?'En curso':hits===3&&received?'3 lectores':'Parcial',alerts.length?'bad':changing||hits!==3||!received?'warn':'good',alerts.length||changing?railText:hits+'/3 lectores responden · '+fmt(rail?.observed));
+ else add('Railway',alerts.length?'Revisar':changing?'En curso':!received?'Sin confirmar':lastEvent?'Último aviso':'Sin avisos',alerts.length?'bad':changing?'warn':'gray',railText);
  add('ChatGPT',chatOK?'Disponible':chatLive?'Incidencia':'Sin confirmar',chatOK?'good':chatLive?'warn':'gray',chatLive?'Estado público · '+fmt(chat.observed):'Estado público no disponible');
- const dbAll=!!data.coverage&&['fleet','guard','bridge','notices'].every(k=>data.coverage[k]===true)&&data.coverage.activity!==false;
+ const dbAll=!!data.coverage&&['fleet','guard','bridge','notices'].every(k=>data.coverage[k]===true)&&data.coverage.activity!==false&&(!live||data.coverage.operations===true);
  add('Supabase',dbAll?'Conectado':'Parcial',dbAll?'good':'warn',dbAll?'Datos consultados · '+fmt(p.consultado):'Faltan fuentes en la lectura');
  rows(items);
  const urgent=items.find(i=>i[2]==='bad');
  let note=!relay?'Relay no tiene una lectura completa reciente.':!wf?'Falta una lectura reciente de Webfleet.':!full?'Faltan datos de la flota.':!positions?(c?.ultima_marca?'Faltan posiciones recientes. Última marca de Connect · '+dateTime(c.ultima_marca)+'.':'Webfleet aún no confirma las posiciones de la flota.'):!speeds?'Faltan velocidades recientes de Webfleet.':!gps?'Hay camiones en marcha sin hora GPS reciente.':r.con_fallo?'Hay viajes con errores de lectura.':!motor?'El motor de guardia no tiene un pulso reciente.':!cross||w.vinculados!==r.en_transito?'El cruce de viajes y camiones está incompleto.':'Falta confirmar la recepción de GPS en Hermes.';
+ if(live&&wf&&full&&relay&&!positions&&contact)note='GPS de hasta 3 min · '+ratio(c.puntos_recientes,w.total)+' vehículos. '+(c.en_marcha?ratio(c.marcha_gps,c.en_marcha)+' en marcha con posición y velocidad.':'Connect no indica vehículos en marcha.');
  if(urgent)note=urgent[0]+' · '+urgent[3];
  const all=items.every(i=>i[2]==='good'||i[0]==='Railway'&&railOK)&&mode&&cross;
  if(feed&&!urgent&&note.startsWith('Falta confirmar')){const pending=items.filter(i=>i[2]!=='good'&&!(i[0]==='Railway'&&railOK));note=pending.length?pending.map(i=>i[0]+' · '+i[1]).join(' / '):!mode?'Falta confirmar el estado del mando.':'Lecturas disponibles.'}
@@ -222,6 +247,12 @@ function draw(data,at=Date.now()){
   extra('Marcas GPS de hasta 3 min ahora',ratio(w.gps_recientes,w.total));
   extra('Hora GPS más reciente',when(w.gps,now))
  }
+ if(live){
+  extra('Puestos validados para actuar',ratio(p.capacidad?.listos,p.capacidad?.total));
+  extra('Decisiones de WhatsApp · 24 h',val(p.ensayos?.total));
+  extra('Revisiones de tickets · 24 h',val(p.ensayos?.examinados));
+  extra('Último dato del agente 09',when(p.lector09?.lectura,now))
+ }
  if(c?.lectura){
   extra('Última lectura de Connect',dateTime(c.lectura));
   extra('Posiciones de hasta 3 min',ratio(c.puntos_recientes,c.vehiculos));
@@ -233,8 +264,9 @@ function draw(data,at=Date.now()){
  if(p.actividad){extra('Eventos pendientes de revisión · 30 min',val(p.actividad.pendientes));extra('Última revisión · 30 min',when(p.actividad.ultima,now))}
  for(const e of events)if(e.service!=='hermes-agent')extra(groupNames[e.service],(eventNames[e.kind.split('.')[1]]||'Aviso')+' · '+fmt(e.at,true));
  if(received&&!events.length)extra('Avisos de despliegue','Sin avisos registrados');
- put('ageInfo','Webfleet y Relay suelen actualizarse cada 10 min. GPS reciente significa hasta 3 min al hacer la lectura. Una consulta no renueva la posición. El cruce de viajes se calcula aquí y no confirma que Hermes lo haya procesado. Railway registra cambios de despliegue. La ausencia de avisos no acredita disponibilidad. ChatGPT muestra el estado general del servicio.');
+ put('ageInfo','El lector de Connect intenta renovar la flota cada minuto. El estado de Webfleet y los tours se consultan aproximadamente cada 10 min. GPS reciente significa hasta 3 min. Una consulta no renueva la posición. El cruce de viajes se calcula aquí y no confirma que Hermes lo haya procesado. Railway registra cambios de despliegue. La ausencia de avisos no acredita disponibilidad. ChatGPT muestra el estado general del servicio.');
  serviceLinks(rail?.links);
+ put('trialCount',p.capacidad?.total?ratio(p.capacidad.listos,p.capacidad.total)+' puestos validados para actuar':'Comprobando puestos');
  lastOK=at;lastShown=data;if(selected&&!individual.has(selected))renderSystem(selected,data);return true;
 }
 async function request(action,body,token,ctl=new AbortController()){
@@ -250,7 +282,7 @@ function invalidate(){
  revision++;if(pending)pending.abort();pending=null;el('refresh').disabled=false;el('resetView').disabled=false;put('refresh','Actualizar');
 }
 function signedOut(message=''){
- invalidate();session=null;closeDetail(false);running=false;el('dashboard').hidden=true;el('login').hidden=false;el('password').value='';put('loginMsg',message);document.title='GTM24 — Acceso privado';
+ invalidate();session=null;hideShadow(false);closeDetail(false);running=false;el('dashboard').hidden=true;el('login').hidden=false;el('password').value='';put('loginMsg',message);document.title='GTM24 — Acceso privado';
  clearView();el('links').replaceChildren();el('more').open=false;el('recovery').open=false
 }
 async function refresh(force=false){
@@ -285,10 +317,10 @@ el('resetView').addEventListener('click',()=>refresh(true));
 function resume(){
  if(!session||document.hidden)return;
  if(lastShown&&!fresh(lastShown.panel.consultado,1))clearView();
- refresh();refreshDetail()
+ refresh();refreshDetail();loadShadow()
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){invalidate();wipeDetail();clearView()}else resume()});
-window.addEventListener('pagehide',()=>{invalidate();wipeDetail();clearView()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){invalidate();wipeDetail();wipeShadow();clearView()}else resume()});
+window.addEventListener('pagehide',()=>{invalidate();wipeDetail();wipeShadow();clearView()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 window.addEventListener('online',resume);
 window.addEventListener('offline',()=>{if(session){invalidate();failed()}});
@@ -339,7 +371,7 @@ function closeDetail(restore=true){
  if(restore&&was&&session){document.title='GTM24 — Operativa AFP';window.scrollTo?.(0,returnY);el('svc-'+was)?.focus?.({preventScroll:true})}
 }
 function openDetail(id,navigate=true){
- if(!session||!Object.hasOwn(serviceNames,id))return;
+ if(!session||shadowOpen||!Object.hasOwn(serviceNames,id))return;
  if(!selected)returnY=window.scrollY||0;
  wipeDetail();selected=id;el('overview').hidden=true;el('detailPane').hidden=false;
  if(navigate&&window.history?.pushState){const f=window.history.state?.afpDetail?'replaceState':'pushState';window.history[f]({afpDetail:id},'',location.pathname)}
@@ -383,6 +415,7 @@ function line(parent,t,cls='d-sub'){if(t)parent.append(make('p',t,cls))}
 function infoRow(parent,k,v,cls=''){
  const row=make('div','','kv');row.append(make('span',k),make('strong',v,cls));parent.append(row)
 }
+function feedIssue(v){return ({sesion_pendiente:'Sesión pendiente',caducada:'Lectura antigua',ocupado:'Lector ocupado',identidad:'Sin cruce fiable',sin_lectura:'Sin lectura válida'})[v?.cause]||'Sin conexión verificada'}
 function renderSystem(id,d){
  if(!d?.panel||id!==selected||individual.has(id))return;
  const p=d.panel,clock=Date.parse(p.consultado),r=d.railway,body=el('detailBody');
@@ -392,19 +425,37 @@ function renderSystem(id,d){
  if(id==='hermes'){
   const recent=fresh(p.hermes_wf,12,clock);
   pair('Viajes vinculados por el panel',fresh(p.relay?.observada,12,clock)&&fresh(p.webfleet?.consulta,12,clock)&&p.relay?.ciclo_terminado&&p.webfleet.bloques===p.relay.en_transito&&Math.abs(Date.parse(p.webfleet.consulta)-Date.parse(p.relay.observada))<=180000?ratio(p.webfleet.vinculados,p.relay.en_transito):'—');
-  pair('Última lectura de Connect',at(p.lector09?.lectura));
+  pair('Última lectura de Connect',at(p.connect?.lectura));pair('Última copia del agente 09',at(p.lector09?.lectura));
   pair('Canal Webfleet de tours',at(p.hermes_wf),recent?'good':'warn');
   pair('Actividad registrada del agente 09',at(p.uso09));
   pair('Último aviso de Hermes',at(r?.notices?.find(e=>e.service==='hermes-agent')?.at));
   pair('Confirmación de procesamiento','Sin confirmar','warn');
   line(body,'Cruzar un tour con un camión permite identificarlo. Para verificar que Hermes utilizó esa posición hace falta un acuse del propio agente.','fine')
  }else if(id==='river'){
+  if(d.version>=6){
+   const river=p.riverDirect;
+   if(river?.ok){
+    pair('Lectura directa',at(river.lectura));
+    pair('Expedientes visibles',val(river.visibles));pair('Pendientes en pantalla',val(river.pendientes));
+    pair('Hilos revisados completos',val(river.revisados));
+    pair('Cobertura',river.completa?'Completa':'Parcial',river.completa?'good':'warn');
+    line(body,'River resume la lista visible. Antes de proponer un alta hay que descartar un expediente anterior.','fine')
+   }else{pair('Lectura directa',feedIssue(river),'warn');pair('Última copia verificada',at(p.river?.ultima_ok))}
+   pair('Última revisión del puesto de tickets',at(p.ensayos?.ultima04));
+   pair('Tareas revisadas · 24 h',ratio(p.ensayos?.examinados,p.ensayos?.tickets));
+   lastDetailTime=Date.now();return
+  }
   pair('Última lectura correcta',at(p.river?.ultima_ok));
   pair('Vigencia',p.river?.vigente===true&&fresh(p.river?.ultima_ok,15,clock)?'Reciente':'Sin confirmar');
   pair('Último aviso de servicio',at(r?.notices?.find(e=>e.service==='avanti-river')?.at));
   line(body,'Sin una lectura del canal no se puede confirmar si hay casos nuevos.','fine')
  }else if(id==='railway'){
   put('detailNotice','Último aviso de despliegue por servicio. La ausencia de avisos no acredita disponibilidad.');
+  if(r?.probes){
+   for(const [k,name] of Object.entries({relay:'Relay · servicio',webfleet:'Webfleet · lectura',river:'River · lectura'}))
+     pair(name,r.probes[k]?'Responde':'No verificado',r.probes[k]?'good':'warn');
+   line(body,'Los controles de lectura y los avisos de despliegue son independientes.','fine')
+  }
   for(const [key,name] of Object.entries(groupNames)){
    const evt=r?.notices?.find(e=>e.service===key),event=evt?.kind?.split('.')[1];
    pair(name,evt?(eventNames[event]||'Aviso')+' · '+at(evt.at):Array.isArray(r?.notices)?'Sin avisos':'Sin lectura',['failed','crashed','removed','oom_killed'].includes(event)?'bad':'')
@@ -415,10 +466,11 @@ function renderSystem(id,d){
   pair('Comprobación',at(c?.observed));
   pair('Puestos AFP con actividad',ratio(p.puestos?.recientes,p.puestos?.total));
   pair('Revisiones de guardia · 30 min',val(p.actividad?.revisadas));
+  if(p.ensayos){pair('Última decisión interna de WhatsApp',at(p.ensayos.ultimo));pair('Decisiones de WhatsApp · 24 h',val(p.ensayos.total));pair('Última revisión de tickets',at(p.ensayos.ultima04))}
   line(body,'La disponibilidad de ChatGPT es general. Los puestos y las revisiones corresponden a tu guardia AFP.','fine')
  }else if(id==='supabase'){
   pair('Consulta al servidor',fmt(p.consultado));
-  for(const [key,name] of Object.entries({fleet:'Viajes y flota',guard:'Guardia y canales',bridge:'Datos de Connect y tours',activity:'Revisiones',notices:'Avisos de Railway'}))
+  for(const [key,name] of Object.entries({fleet:'Viajes y flota',guard:'Guardia y canales',bridge:'Datos de Connect y tours',activity:'Revisiones',notices:'Avisos de Railway',operations:'Preparación de puestos'}))
    pair(name,d.coverage?.[key]?'Consulta correcta':'Sin confirmar',d.coverage?.[key]?'good':'warn');
   line(body,'Una consulta correcta puede devolver registros antiguos. La hora de origen aparece en cada servicio.','fine')
  }
@@ -458,13 +510,13 @@ function truckItem(v,clock){
  const privateMode=v.estado==='privado';
  const locationOK=hasPoint(v);
  const measured=safeReading(v)&&Number.isFinite(v.kmh)&&v.kmh>=0&&v.kmh<=250;
- const timely=safeReading(v)&&fresh(v.gps,3,clock)&&fresh(v.observado,3,clock);
+ const timely=v.origen!=='archivo'&&safeReading(v)&&fresh(v.gps,3,clock)&&fresh(v.observado,3,clock);
  const recentState=fresh(v.consulta,12,clock);
  const speed=measured?(v.kmh>0&&v.kmh<0.01?'< 0,01':v.kmh.toLocaleString('es-ES',{maximumFractionDigits:2}))+' km/h':'Sin medición';
  const speedState=v.kmh===0?'Parado':'En movimiento';
  lead(box,v.placa||'Sin matrícula',privateMode?'Privado':timely&&measured?speedState:recentState?status:'Sin estado reciente',timely&&measured?'good':'gray');
  if(privateMode){line(box,'Posición y velocidad privadas.');return box}
- if(v.consulta)line(box,'Estado Webfleet · '+dateTime(v.consulta));
+ if(v.consulta)line(box,(v.origen==='connect'?'Connect · ':'Estado Webfleet · ')+dateTime(v.consulta));
  if(!timely&&(locationOK||measured))line(box,'Última medición · '+dateTime(v.gps),'d-sub warn');
  else if(timely&&(locationOK||measured))line(box,'GPS · '+fmt(v.gps),'d-sub good');
  infoRow(box,timely?'Velocidad':'Velocidad registrada',speed);
@@ -484,9 +536,9 @@ function renderPrivate(id,d){
   note(!current?'Lectura antigua o incompleta. No se puede confirmar el tramo actual.':'«Según horario» indica una estimación con las horas de Relay. Solo se confirma el paso si hay una marca registrada.');
   items.forEach((v,i)=>body.append(tourItem(v,clock,current,i,expanded)))
  }else if(id==='webfleet'){
-  const points=items.filter(v=>hasPoint(v)&&fresh(v.gps,3,clock)&&fresh(v.observado,3,clock)).length;
+  const points=items.filter(v=>v.origen!=='archivo'&&hasPoint(v)&&fresh(v.gps,3,clock)&&fresh(v.observado,3,clock)).length;
   put('detailInfo',items.length+' vehículos · Consulta '+now);
-  note(points+' de '+items.length+' posiciones de hasta 3 min. '+(d.connect?'Última lectura de Connect · '+dateTime(d.connect)+'. ':'')+'Sin medición significa que falta la velocidad.');
+  note((d.directo===false?'Sin conexión directa. Se muestra la última copia disponible. ':'')+points+' de '+items.length+' posiciones de hasta 3 min. '+(d.connect?'Última lectura de Connect · '+dateTime(d.connect)+'. ':'')+'Sin medición significa que falta la velocidad.');
   for(const v of items)body.append(truckItem(v,clock))
  }else if(id==='whatsapp'){
   put('detailInfo',items.length+' grupos autorizados · '+now);
@@ -505,20 +557,153 @@ function renderPrivate(id,d){
   for(const v of items){
    const b=make('article','','unit'),up=fresh(v.ultima,10,clock)&&!v.fallo;
    lead(b,v.puesto||'Puesto',up?'Con actividad':v.fallo?'Último pulso fallido':'Sin pulso reciente',up?'good':'warn');
-   line(b,'Última actividad · '+when(v.ultima,clock));body.append(b)
+   line(b,'Última actividad · '+when(v.ultima,clock));
+   const status=p?.capacidad?.puestos?.find(x=>x.puesto.toLowerCase()===v.puesto?.toLowerCase());
+   if(status)line(b,status.listo?'Validado para actuar':'Por validar · '+status.faltan.map(k=>missingLabels[k]).filter(Boolean).join(', '),'d-sub'+(status.listo?' good':' warn'));
+   body.append(b)
   }
  }
 }
 el('detailBack').addEventListener('click',backToOverview);
 el('detailRefresh').addEventListener('click',updateDetail);
-window.addEventListener('popstate',e=>{if(session&&e.state?.afpDetail)openDetail(e.state.afpDetail,false);else closeDetail()});
-window.addEventListener('keydown',e=>{if(selected&&e.key==='Escape')backToOverview()});
+window.addEventListener('popstate',e=>{if(shadowOpen)hideShadow();if(session&&e.state?.afpDetail)openDetail(e.state.afpDetail,false);else closeDetail()});
+window.addEventListener('keydown',e=>{if(shadowOpen&&e.key==='Escape')endShadow();else if(selected&&e.key==='Escape')backToOverview()});
+
+const startChecks=['relay','webfleet','hermes','whatsapp','guardia','river','railway','chatgpt','supabase','outbound','tickets'];
+function readiness(d){
+ const report=d?.readiness,check=report?.checks,t=d?.panel?.consultado;
+ const issues=new Set(),seen=new Set();
+ if(typeof t!=='string'||!Number.isFinite(Date.parse(t))||Math.abs(Date.now()-Date.parse(t))>60000)issues.add('clock');
+ if(!Array.isArray(check)||check.length===0)issues.add('report');
+ for(const item of Array.isArray(check)?check:[]){
+  const k=item?.key;
+  if(typeof k!=='string'||!k||seen.has(k)){issues.add('report');continue}
+  seen.add(k);
+  if(item.status!=='ok')issues.add(k)
+ }
+ for(const k of startChecks)if(!seen.has(k))issues.add(k);
+ if(report?.active!==false)issues.add('active');
+ if(report?.canStart!==true)issues.add('blocked');
+ return {ready:issues.size===0,issues:[...issues]}
+}
+
+let shadowOpen=false,shadowController=null,shadowStamp=0,shadowSerial=0,scrollBefore=0;
+function wipeShadow(){
+ shadowSerial++;shadowController?.abort();shadowController=null;shadowStamp=0;
+ el('shadowBody').replaceChildren();put('shadowStatus','');put('shadowTime','');el('shadowRefresh').disabled=false
+}
+function hideShadow(restore=true){
+ if(!shadowOpen)return;
+ shadowOpen=false;wipeShadow();el('shadowPane').hidden=true;el('overview').hidden=false;
+ if(session&&restore){document.title='GTM24 — Operativa AFP';window.scrollTo?.(0,scrollBefore);el('startShadow').focus?.({preventScroll:true})}
+}
+function endShadow(){
+ const canBack=window.history?.state?.afpShadow&&typeof window.history.back==='function';
+ hideShadow();if(canBack)window.history.back()
+}
+function shadowFailure(){
+ wipeShadow();put('shadowStatus','No hay una lectura válida. Volveremos a consultar automáticamente.')
+}
+const roleLabels={tours:'Tráfico',eta:'Tiempos de llegada',conductores:'Conductores',tickets:'Tickets',flota:'Flota',finanzas:'Finanzas',rendimiento:'Rendimiento',supervision:'Supervisión'};
+const missingLabels={grupo:'grupo',salida:'salida de mensajes',acuse:'acuse de entrega',voz:'llamadas',confirmacion:'confirmación',relay:'Relay',gps:'GPS',horas:'horas de conducción',ruta:'ruta',banco:'banco',equipo:'equipo',flota:'flota',score:'puntuación',notas:'notas',interno:'prueba interna',relevo:'relevo',recuperacion:'recuperación',extremo:'prueba completa',turno:'turno',verificar:'verificación',escribir:'escritura',roc:'ROC',movil:'móvil'};
+function capabilityNotes(container,c){
+ if(!Array.isArray(c?.puestos)){line(container,'Falta la evaluación de los puestos.','fine');return}
+ for(const s of c.puestos){
+  const name=roleLabels[s.puesto]||'Puesto';
+  const waiting=(Array.isArray(s.faltan)?s.faltan:[]).map(k=>missingLabels[k]).filter(Boolean);
+  const rec=make('article','','unit');
+  lead(rec,name,s.listo===true?'Validado':s.interno?'Uso interno':'Por validar',s.listo===true?'good':'warn');
+  if(!s.listo)line(rec,waiting.length?'Falta validar · '+waiting.join(', '):'Validación incompleta.');
+  container.append(rec)
+ }
+}
+function shadowDraw(d){
+ const body=el('shadowBody'),p=lastShown?.panel,g=p?.capacidad;
+ const prev=new Set(Array.from(body.querySelectorAll?.('details[open]')||[]).map(n=>n.dataset.key));
+ const previousTab=body.querySelector?.('summary:focus')?.parentElement?.dataset?.key;
+ const initial=!body.children.length;
+ body.replaceChildren();put('shadowTime','Consulta · '+fmt(d.consultado));
+ put('shadowStatus','Se muestran decisiones internas ya registradas. El ensayo no da órdenes a los agentes.');
+ const section=(k,title,open=false)=>{
+   const fold=make('details','','report');fold.dataset.key=k;fold.open=initial?open:prev.has(k);
+   const name=make('summary',title);fold.append(name);body.append(fold);
+   if(previousTab===k)name.focus?.({preventScroll:true});
+   return fold
+ };
+ const msgs=d.items.filter(v=>v.tipo==='whatsapp'),tasks=d.items.filter(v=>v.tipo==='ticket');
+ const counts=p?.ensayos,quiet=msgs.filter(v=>v.silencio===true).length;
+ const stats=make('div','','trialStats');
+ infoRow(stats,'Puestos preparados',ratio(g?.listos,g?.total));
+ infoRow(stats,'Respuestas propuestas',n(counts?.total)&&n(counts?.silencios)?val(counts.total-counts.silencios):String(msgs.length-quiet));
+ infoRow(stats,'Decisiones de no responder',val(counts?.silencios??quiet));
+ infoRow(stats,'Tareas de tickets revisadas',counts?.tickets===0?'Sin tareas':ratio(counts?.examinados,counts?.tickets));
+ body.append(stats);
+ const cap=section('check','Preparación de los puestos');
+ line(cap,'La actividad de un puesto y sus permisos para actuar se comprueban por separado.','fine');
+ capabilityNotes(cap,g);
+ if(lastShown?.readiness){
+  const flags=readiness(lastShown).issues.filter(k=>startChecks.includes(k));
+  if(flags.length)line(cap,'Sin validar · '+flags.map(k=>serviceNames[k]||({outbound:'Envío de WhatsApp',tickets:'Alta de tickets'})[k]).join(', ')+'.','fine')
+ }
+ function addItems(list,target){
+  if(!list.length){line(target,'Sin actividad registrada en las últimas 24 horas.','fine');return}
+  for(const item of list){
+   const b=make('article','','unit');
+   const group=item.tipo==='whatsapp';
+   lead(b,group?(item.placa||'Grupo autorizado'):(item.tour?'Tour '+item.tour:'Puesto de tickets'),dateTime(item.hora));
+   line(b,item.accion,'d-id');
+   line(b,item.texto||'Sin contenido para mostrar.','d-main');
+   target.append(b)
+  }
+ }
+ const waView=section('responses','WhatsApp · Propuestas',true);
+ line(waView,'Últimas propuestas del puesto de conductores. Permanecen como borradores internos.','fine');
+ addItems(msgs.filter(x=>!x.silencio),waView);
+ const q=section('silence','WhatsApp · Sin respuesta');addItems(msgs.filter(x=>x.silencio),q);
+ const t=section('tickets','Tickets · Revisiones');
+ line(t,'Resumen orientativo por reglas. Una revisión no implica que se haya abierto un expediente en Amazon.','fine');
+ addItems(tasks,t);
+ const scenario=section('practice','Probar una demora de carga');
+ line(scenario,'Ejercicio ficticio · No corresponde a un camión real.','d-sub warn');
+ line(scenario,'El conductor comunica que sigue en el muelle y prevé 30 minutos de demora.','d-main');
+ line(scenario,'1. Comprobar la cita, el tramo y la hora del último GPS. Verificar los avisos existentes en River.','d-main');
+ line(scenario,'2. WhatsApp de ejemplo','d-id');
+ line(scenario,'¿Sigues en el muelle? Cuando puedas responder con seguridad, confirma la hora estimada de salida y el motivo de la espera.','d-main');
+ line(scenario,'3. Borrador de ticket de ejemplo','d-id');
+ line(scenario,'Demora de carga. El conductor comunica una espera de unos 30 minutos. Solicitamos confirmar la previsión de salida y revisar el impacto en la siguiente cita.','d-main');
+ line(scenario,'Antes de tramitarlo faltarían el identificador de carga, el centro, la hora, la evidencia y descartar duplicados.','fine')
+}
+async function loadShadow(){
+ if(!session||!shadowOpen||document.hidden||shadowController)return;
+ const token=session,ctrl=new AbortController(),serial=++shadowSerial;
+ shadowController=ctrl;el('shadowRefresh').disabled=true;
+ try{
+  const result=await request('shadow',{},token,ctrl);
+  if(serial!==shadowSerial||!shadowOpen||session!==token||document.hidden)return;
+  if(result.status===401){signedOut('Sesión caducada. Introduce de nuevo la clave.');return}
+  if(!result.ok||!fresh(result.data?.consultado,1)||!Array.isArray(result.data?.items)){shadowFailure();return}
+  shadowDraw(result.data);shadowStamp=Date.now()
+ }catch{if(serial===shadowSerial)shadowFailure()}
+ finally{if(serial===shadowSerial){shadowController=null;el('shadowRefresh').disabled=false}}
+}
+function startShadow(){
+ if(!session||document.hidden||shadowOpen||selected)return;
+ scrollBefore=window.scrollY||0;wipeShadow();shadowOpen=true;
+ el('overview').hidden=true;el('shadowPane').hidden=false;put('shadowTime','Consultando…');
+ if(window.history?.pushState)window.history.pushState({afpShadow:true},'',location.pathname);
+ document.title='Ensayo de la guardia · GTM24 AFP';window.scrollTo?.(0,0);
+ el('shadowTitle').focus?.({preventScroll:true});return loadShadow()
+}
+el('startShadow').addEventListener('click',startShadow);
+el('stopShadow').addEventListener('click',endShadow);
+el('shadowRefresh').addEventListener('click',loadShadow);
 
 setInterval(()=>{
  if(!session||document.hidden)return;
  if(lastOK&&Date.now()-lastOK>45000)failed('Datos caducados');
+ if(shadowOpen&&shadowStamp&&Date.now()-shadowStamp>45000)shadowFailure();
  if(selected&&lastDetailTime&&Date.now()-lastDetailTime>45000)errorDetail();
- refresh();refreshDetail()
+ refresh();refreshDetail();loadShadow()
 },15000);
 clearView();
 </script>

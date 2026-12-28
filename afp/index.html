@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <title>GTM24 — Acceso privado</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Otjc1ktwUviTpRI8RUkj6m14CrxvE3Qj9A/CVIBrirw='; style-src 'sha256-p4AsHdboV+yn2kcim/sTQh1RvjWMp0XTE55g8LNRBj8='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M5LQxRQ8QNRNsvZXpkIMMvONkmjRxu7ZlXM4mzdRK5w='; style-src 'sha256-p4AsHdboV+yn2kcim/sTQh1RvjWMp0XTE55g8LNRBj8='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
 <style>:root{color-scheme:light;--text:#142437;--secondary:#536274;--line:#dce1e7;--green:#107043;--amber:#885009;--red:#af252b;--gray:#566576;--blue:#174e83;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit}button,summary{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #1855c6;outline-offset:3px}input{min-width:0}a{color:var(--blue)}[hidden]{display:none!important}
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.login-inner{width:min(100%,328px);padding-bottom:8vh}.login-logo{display:block;width:208px;max-width:80%;height:auto;margin:0 auto 30px}.login h1{font-size:20px;font-weight:600;margin:0 0 25px;text-align:center}.login label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.login input{width:100%;height:46px;border:1px solid #939ba4;border-radius:3px;padding:0 12px;color:#20252b;background:white;font-size:16px}.login button{background:#122749;color:white;border:1px solid #122749;border-radius:3px;height:46px;width:100%;margin-top:12px;font-weight:600}.login-msg{color:var(--red);font-size:14px;min-height:21px;margin:12px 0 0}
@@ -308,6 +308,10 @@ function renderHandover(data){
  const sources=section('Lecturas · '+fmt(data.panel.consultado));
  if(pending.length)text(sources,'Por comprobar · '+pending.join(', '),'warn');
  if(current.length)text(sources,'Vigentes · '+current.join(', '));
+ const activity=data.panel.actividad;
+ if(n(activity?.atrasados)&&activity.atrasados>0)text(next,'Revisar '+activity.atrasados+' eventos de las últimas 24 h pendientes desde hace más de 10 min.','warn');
+ if(n(activity?.historico_fallo)&&n(activity?.historico_revisar)&&activity.historico_fallo+activity.historico_revisar>0)
+    text(next,'Histórico por aclarar · '+activity.historico_fallo+' fallidos y '+activity.historico_revisar+' para revisar. Ver Guardia AFP.');
  const execution=section('Ejecución');
  text(execution,'Envío de WhatsApp · '+(wa?'Comprobado':'Sin validar'));
  text(execution,'Alta de tickets · '+(tickets?'Comprobada':'Sin validar'));
@@ -372,7 +376,9 @@ function draw(data,at=Date.now()){
  const h=events.find(s=>s.service==='hermes-agent');
  const hermesAlert=alerts.some(s=>s.service==='hermes-agent');
  add('Hermes',hermesAlert?'Revisar':feed?'Canal al día':'Sin confirmar',hermesAlert?'bad':feed?'good':'warn',feed?'Canal de tours · '+fmt(p.hermes_wf):p.hermes_wf?'Último dato en tours · '+fmt(p.hermes_wf,true):'Sin registro del canal Webfleet');
- add('Guardia AFP',motor&&pulses&&mode?'Con pulso':!motor?'Sin pulso':'Parcial',motor&&pulses&&mode?'good':'warn',g?ratio(g.recientes,g.total)+' puestos con pulso'+(n(p.actividad?.revisadas)?' · '+p.actividad.revisadas+' revisiones en 30 min':''):'Sin lectura de puestos');
+ const pastDue=n(p.actividad?.atrasados)&&p.actividad.atrasados>0;
+ const queueKnown=data.version<10||n(p.actividad?.atrasados);
+ add('Guardia AFP',!motor?'Sin pulso':pastDue?'Revisar':pulses&&mode&&queueKnown?'Con pulso':'Parcial',motor&&pulses&&mode&&!pastDue&&queueKnown?'good':'warn',pastDue?p.actividad.atrasados+' eventos llevan más de 10 min sin revisión':g?ratio(g.recientes,g.total)+' puestos con pulso'+(n(p.actividad?.revisadas)?' · '+p.actividad.revisadas+' revisiones en 30 min':''):'Sin lectura de puestos');
  add('WhatsApp',!wa?'Sin vigencia':a.recientes===a.total?'Al día':'Parcial',wa&&a.recientes===a.total?'good':'warn',wa?ratio(a.recientes,a.total)+' grupos con lectura reciente':read(a?.lectura));
  const railEvent=alerts[0]||changing||lastEvent;
  const railText=railEvent?groupNames[railEvent.service]+' · '+(eventNames[railEvent.kind.split('.')[1]]||'Aviso')+' · '+fmt(railEvent.at,true):received?'Avisos de despliegue':'Falta la lectura de avisos';
@@ -387,6 +393,7 @@ function draw(data,at=Date.now()){
  let note=!relay?'Relay no tiene una lectura completa reciente.':!wf?'Falta una lectura reciente de Webfleet.':!full?'Faltan datos de la flota.':!positions?(c?.ultima_marca?'Faltan posiciones recientes. Última marca de Connect · '+dateTime(c.ultima_marca)+'.':'Webfleet aún no confirma las posiciones de la flota.'):!speeds?'Faltan velocidades recientes de Webfleet.':!gps?'Hay camiones en marcha sin hora GPS reciente.':r.con_fallo?'Hay viajes con errores de lectura.':!motor?'El motor de guardia no tiene un pulso reciente.':!cross||w.vinculados!==r.en_transito?'El cruce de viajes y camiones está incompleto.':'Falta confirmar la recepción de GPS en Hermes.';
  if(live&&wf&&full&&relay&&!positions&&contact)note='GPS de hasta 3 min · '+ratio(c.puntos_recientes,w.total)+' vehículos. '+(c.en_marcha?ratio(c.marcha_gps,c.en_marcha)+' en marcha con posición y velocidad.':'Connect no indica vehículos en marcha.');
  if(!urgent&&marcas&&wf&&positions&&speeds)note='Faltan marcas de paso en Relay. Los tramos por horario son estimaciones.';
+ if(!urgent&&pastDue)note='Guardia AFP · '+p.actividad.atrasados+' eventos sin revisión desde hace más de 10 minutos.';
  if(urgent)note=urgent[0]+' · '+urgent[3];
  const all=items.every(i=>i[2]==='good'||i[0]==='Railway'&&railOK)&&mode&&cross;
  if(feed&&!urgent&&note.startsWith('Falta confirmar')){const pending=items.filter(i=>i[2]!=='good'&&!(i[0]==='Railway'&&railOK));note=pending.length?pending.map(i=>i[0]+' · '+i[1]).join(' / '):!mode?'Falta confirmar el estado del mando.':'Lecturas disponibles.'}
@@ -726,7 +733,19 @@ function renderPrivate(id,d){
   const p=lastShown?.panel;
   const freshPulses=items.filter(v=>fresh(v.ultima,10,clock)&&!v.fallo).length;
   put('detailInfo',ratio(freshPulses,items.length)+' con pulso en 10 min · '+ratio(p?.capacidad?.listos,p?.capacidad?.total)+' validados para mando real');
-  note('El pulso indica actividad reciente. El diario muestra las propuestas del ensayo. La autorización para actuar se valida por separado.');
+  note('El pulso indica actividad reciente. Las tareas cuentan eventos del sistema, no incidencias únicas. Se excluyen del recuento por puesto los dictámenes que mencionan River.');
+  const ac=p?.actividad;
+  if(n(ac?.atrasados)){
+   infoRow(body,'Sin revisión tras 10 min · últimas 24 h',val(ac.atrasados),ac.atrasados?'warn':'');
+   infoRow(body,'Completados sin dictamen propio · 24 h',val(ac.sin_dictamen));
+   if(n(ac.historico_fallo)&&n(ac.historico_revisar)&&ac.historico_fallo+ac.historico_revisar>0){
+    const block=make('details','','legs');
+    block.append(make('summary','Histórico · '+(ac.historico_fallo+ac.historico_revisar)+' registros por aclarar'));
+    line(block,val(ac.historico_fallo)+' fallidos · '+val(ac.historico_revisar)+' para revisar. Último registro · '+dateTime(ac.ultimo_historico)+'.');
+    line(block,'Tienen más de 24 horas. Pueden referirse a casos ya atendidos. No se han reabierto ni reenviado.');
+    body.append(block)
+   }
+  }
   for(const v of items){
    const b=make('article','','unit'),up=fresh(v.ultima,10,clock)&&!v.fallo;
    lead(b,v.puesto||'Puesto',up?'Con pulso':v.fallo?'Último pulso fallido':'Sin pulso reciente',up?'good':'warn');

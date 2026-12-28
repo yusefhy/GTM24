@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <title>GTM24 — Acceso privado</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8rQBnQ2EyFBhsINO0D8wwVAgSW2rlHcnJm6I6SPC8D0='; style-src 'sha256-0QKU3JkLvWM/HPJBZGJLq5OLfZhG4awWnalOoPKREXo='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UuZcq9hGlSBLGlgS2MAfy+w8vkYQ6LoRQv5cKkX4rps='; style-src 'sha256-0QKU3JkLvWM/HPJBZGJLq5OLfZhG4awWnalOoPKREXo='; img-src data:; connect-src https://utrdrzbdpvfoyofnnuvp.supabase.co; base-uri 'none'; form-action 'none';">
 <style>:root{color-scheme:light;--text:#142437;--secondary:#536274;--line:#dce1e7;--green:#107043;--amber:#885009;--red:#af252b;--gray:#566576;--blue:#174e83;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--text);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit}button,summary{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #1855c6;outline-offset:3px}input{min-width:0}a{color:var(--blue)}[hidden]{display:none!important}
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.login-inner{width:min(100%,328px);padding-bottom:8vh}.login-logo{display:block;width:208px;max-width:80%;height:auto;margin:0 auto 30px}.login h1{font-size:20px;font-weight:600;margin:0 0 25px;text-align:center}.login label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.login input{width:100%;height:46px;border:1px solid #939ba4;border-radius:3px;padding:0 12px;color:#20252b;background:white;font-size:16px}.login button{background:#122749;color:white;border:1px solid #122749;border-radius:3px;height:46px;width:100%;margin-top:12px;font-weight:600}.login-msg{color:var(--red);font-size:14px;min-height:21px;margin:12px 0 0}
@@ -92,7 +92,7 @@ function setSummary(level,label,info){
 }
 function serviceLinks(links){
  if(!links)return;
- const wrap=el('links');wrap.replaceChildren();
+ const wrap=el('links');const signature=JSON.stringify(links);if(wrap.children.length&&wrap.dataset.loaded===signature)return;wrap.dataset.loaded=signature;wrap.replaceChildren();
  for(const [k,name] of Object.entries(groupNames)){
   const href=links[k];if(typeof href!=='string'||!/^https:\/\/railway\.com\/project\/[a-f0-9-]{36}\/service\/[a-f0-9-]{36}\?environmentId=[a-f0-9-]{36}$/.test(href))continue;
   const a=make('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)
@@ -129,13 +129,12 @@ function draw(data,at=Date.now()){
  const feed=fresh(p.hermes_wf,12,now);
  const chatLive=chat?.direct===true&&fresh(chat.observed,2,now);
  const chatOK=chatLive&&chat.state==='ok';
- const probes=Array.isArray(rail?.services)&&fresh(rail.observed,2,now)?rail.services:[];
- const passes=probes.filter(s=>s.responds===true).length;
  const events=(Array.isArray(rail?.notices)?rail.notices:[]).filter(s=>Object.hasOwn(groupNames,s.service)&&typeof s.kind==='string');
  const alerts=events.filter(s=>/^Deployment\.(failed|crashed|oom_killed|removed)$/.test(s.kind));
  const received=rail?.notices!=null;
- const railOK=probes.length===4&&passes===4&&!alerts.length&&received;
- const failure=probes.find(s=>s.code>=500);
+ const changing=events.find(s=>/^Deployment\.(deploying|building)$/.test(s.kind)&&fresh(s.at,15,now));
+ const lastEvent=events[0];
+ const railOK=received&&!changing&&!alerts.length;
  put('metricTransit',relay?val(r.en_transito):'—');put('metricNext',relay?val(r.proximos):'—');
  put('metricLabel',known||!wf?'Viajes vinculados':'GPS ≤ 3 min');
  put('metricGPS',known?(cross?(r.en_transito?ratio(w.vinculados,r.en_transito):'—'):'—'):(wf?ratio(w.gps_recientes,w.total):'—'));
@@ -156,19 +155,21 @@ function draw(data,at=Date.now()){
  const h=events.find(s=>s.service==='hermes-agent');
  const hermesAlert=alerts.some(s=>s.service==='hermes-agent');
  add('Hermes',hermesAlert?'Revisar':feed?'Canal al día':'Sin confirmar',hermesAlert?'bad':feed?'good':'warn',feed?'Canal de tours · '+fmt(p.hermes_wf):p.hermes_wf?'Último dato en tours · '+fmt(p.hermes_wf,true):'Sin registro del canal Webfleet');
- add('Guardia AFP',motor&&pulses?'Activa':!motor?'Sin pulso':'Parcial',motor&&pulses?'good':'warn',g?ratio(g.recientes,g.total)+' puestos con actividad':'Sin lectura de puestos');
+ add('Guardia AFP',motor&&pulses?'Activa':!motor?'Sin pulso':'Parcial',motor&&pulses?'good':'warn',g?ratio(g.recientes,g.total)+' puestos con actividad'+(n(p.actividad?.revisadas)?' · '+p.actividad.revisadas+' revisiones en 30 min':''):'Sin lectura de puestos');
  add('WhatsApp',!wa?'Sin vigencia':a.recientes===a.total?'Al día':'Parcial',wa&&a.recientes===a.total?'good':'warn',wa?ratio(a.recientes,a.total)+' lecturas recientes':read(a?.lectura));
  add('River',river?'Al día':'Sin confirmar',river?'good':'gray',read(v?.ultima_ok));
- add('Railway',alerts.length?'Revisar':failure?'Con fallos':railOK?'Responde':probes.length?'Parcial':'Sin confirmar',alerts.length||failure?'bad':railOK?'good':'warn',alerts.length?groupNames[alerts[0].service]+' · '+eventNames[alerts[0].kind.split('.')[1]]:probes.length?ratio(passes,probes.length)+' accesos web · '+fmt(rail.observed):'Sin comprobación reciente');
+ const railEvent=alerts[0]||changing||lastEvent;
+ const railText=railEvent?groupNames[railEvent.service]+' · '+(eventNames[railEvent.kind.split('.')[1]]||'Aviso')+' · '+fmt(railEvent.at,true):received?'Avisos de despliegue':'Falta la lectura de avisos';
+ add('Railway',alerts.length?'Revisar':changing?'En curso':!received?'Sin confirmar':lastEvent?'Último aviso':'Sin avisos',alerts.length?'bad':changing?'warn':'gray',railText);
  add('ChatGPT',chatOK?'Disponible':chatLive?'Incidencia':'Sin confirmar',chatOK?'good':chatLive?'warn':'gray',chatLive?'Estado público · '+fmt(chat.observed):'Estado público no disponible');
- const dbAll=!!data.coverage&&['fleet','guard','bridge','notices'].every(k=>data.coverage[k]===true);
+ const dbAll=!!data.coverage&&['fleet','guard','bridge','notices'].every(k=>data.coverage[k]===true)&&data.coverage.activity!==false;
  add('Supabase',dbAll?'Conectado':'Parcial',dbAll?'good':'warn',dbAll?'Datos consultados · '+fmt(p.consultado):'Faltan fuentes en la lectura');
  rows(items);
  const urgent=items.find(i=>i[2]==='bad');
  let note=!relay?'Relay no tiene una lectura completa reciente.':!wf?'Falta una lectura reciente de Webfleet.':!full?'Faltan datos de la flota.':!gps?'Hay camiones en marcha sin hora GPS reciente.':r.con_fallo?'Hay viajes con errores de lectura.':!motor?'El motor de guardia no tiene un pulso reciente.':!cross||w.vinculados!==r.en_transito?'El cruce de viajes y camiones está incompleto.':'Falta confirmar la recepción de GPS en Hermes.';
  if(urgent)note=urgent[0]+' · '+urgent[3];
- const all=items.every(i=>i[2]==='good')&&mode&&cross;
- if(feed&&!urgent&&note.startsWith('Falta confirmar')){const pending=items.filter(i=>i[2]!=='good');note=pending.length?pending.map(i=>i[0]+' · '+i[1]).join(' / '):!mode?'Falta confirmar el estado del mando.':'Lecturas disponibles.'}
+ const all=items.every(i=>i[2]==='good'||i[0]==='Railway'&&railOK)&&mode&&cross;
+ if(feed&&!urgent&&note.startsWith('Falta confirmar')){const pending=items.filter(i=>i[2]!=='good'&&!(i[0]==='Railway'&&railOK));note=pending.length?pending.map(i=>i[0]+' · '+i[1]).join(' / '):!mode?'Falta confirmar el estado del mando.':'Lecturas disponibles.'}
  if(all)setSummary('good','Lecturas al día',p.mando.habilitado?'':'La guardia opera en modo observación.');
  else setSummary(urgent?'bad':'warn',urgent?'Revisar servicio':!relay||!wf?'Lectura incompleta':'Seguimiento parcial',note);
  el('extras').replaceChildren();
@@ -186,10 +187,10 @@ function draw(data,at=Date.now()){
  extra('Canal Webfleet de tours',when(p.hermes_wf,now));
  extra('Motor de guardia',when(p.motor?.ultimo,now));
  if(h)extra('Último aviso de Hermes',eventNames[h.kind.split('.')[1]]+' · '+fmt(h.at,true));
- for(const s of probes)if(Object.hasOwn(groupNames,s.name))extra('Railway · '+groupNames[s.name],n(s.code)?'HTTP '+s.code:'Sin respuesta');
+ if(p.actividad){extra('Eventos pendientes de revisión · 30 min',val(p.actividad.pendientes));extra('Última revisión · 30 min',when(p.actividad.ultima,now))}
  for(const e of events)if(e.service!=='hermes-agent')extra(groupNames[e.service],(eventNames[e.kind.split('.')[1]]||'Aviso')+' · '+fmt(e.at,true));
  if(received&&!events.length)extra('Avisos de despliegue','Sin avisos registrados');
- put('ageInfo','Webfleet y Relay suelen actualizarse cada 10 min. GPS reciente significa hasta 3 min al hacer la lectura. Una consulta no renueva la posición. El cruce de viajes se calcula aquí y no confirma que Hermes lo haya procesado. Railway indica respuesta web y avisos de despliegue. ChatGPT muestra el estado general del servicio.');
+ put('ageInfo','Webfleet y Relay suelen actualizarse cada 10 min. GPS reciente significa hasta 3 min al hacer la lectura. Una consulta no renueva la posición. El cruce de viajes se calcula aquí y no confirma que Hermes lo haya procesado. Railway registra cambios de despliegue. La ausencia de avisos no acredita disponibilidad. ChatGPT muestra el estado general del servicio.');
  serviceLinks(rail?.links);
  lastOK=at;lastShown=data;return true;
 }
